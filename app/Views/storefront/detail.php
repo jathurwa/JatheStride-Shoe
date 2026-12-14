@@ -4,13 +4,61 @@
 
 <?php
 $displayPrice = !empty($shoe['sale_price']) ? (float) $shoe['sale_price'] : (float) $shoe['price'];
-$galleryImages = json_decode($shoe['gallery_images'] ?? '[]', true);
-$gallerySlides = array_values(array_unique(array_filter(array_merge(
-    [$shoe['image_url'] ?? ''],
-    is_array($galleryImages) ? $galleryImages : []
+$rawGalleryField = $shoe['gallery_images'] ?? '';
+$parsedGallery = [];
+if (is_array($rawGalleryField)) {
+    $parsedGallery = $rawGalleryField;
+} elseif (is_string($rawGalleryField) && trim($rawGalleryField) !== '') {
+    $decoded = json_decode($rawGalleryField, true);
+    if (is_array($decoded)) {
+        $parsedGallery = $decoded;
+    } else {
+        $parsedGallery = preg_split('/[\r\n,]+/', $rawGalleryField) ?: [];
+    }
+}
+
+$rawSlides = array_values(array_unique(array_filter(array_map(
+    static fn($url) => is_string($url) ? trim($url) : '',
+    array_merge([$shoe['image_url'] ?? ''], $parsedGallery)
 ))));
-if (empty($gallerySlides)) {
-    $gallerySlides = ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80'];
+
+if (empty($rawSlides)) {
+    $rawSlides = ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80'];
+}
+
+$gallerySlides = [];
+if (count($rawSlides) > 1) {
+    foreach ($rawSlides as $idx => $url) {
+        $gallerySlides[] = [
+            'src'       => $url,
+            'label'     => 'Angle ' . ($idx + 1),
+            'transform' => 'scale(1) translate3d(0, 0, 0)',
+        ];
+    }
+} else {
+    $singleSrc = $rawSlides[0];
+    $gallerySlides = [
+        [
+            'src'       => $singleSrc,
+            'label'     => 'Full View',
+            'transform' => 'scale(1) translate3d(0, 0, 0)',
+        ],
+        [
+            'src'       => $singleSrc,
+            'label'     => 'Upper & Toe Detail',
+            'transform' => 'scale(1.24) translate3d(6%, -4%, 0)',
+        ],
+        [
+            'src'       => $singleSrc,
+            'label'     => 'Midsole & Heel Profile',
+            'transform' => 'scale(1.24) translate3d(-6%, 5%, 0)',
+        ],
+        [
+            'src'       => $singleSrc,
+            'label'     => 'Showcase Perspective',
+            'transform' => 'scale(1.12) rotate(-4deg)',
+        ],
+    ];
 }
 $hasMultipleSlides = count($gallerySlides) > 1;
 ?>
@@ -28,7 +76,7 @@ $hasMultipleSlides = count($gallerySlides) > 1;
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        <!-- Image Slideshow Display (Auto-playing by default) -->
+        <!-- Image Slideshow Display (Auto-playing by default for every shoe) -->
         <div class="space-y-4">
             <div id="galleryStage" class="group bg-white rounded-3xl border border-stone-200 p-8 sm:p-12 flex items-center justify-center min-h-[420px] relative overflow-hidden shadow-xs select-none">
                 <?php if (!empty($shoe['is_featured'])): ?>
@@ -68,19 +116,24 @@ $hasMultipleSlides = count($gallerySlides) > 1;
                 <?php endif; ?>
 
                 <img id="mainShoeImage"
-                     src="<?= esc($gallerySlides[0]) ?>"
+                     src="<?= esc($gallerySlides[0]['src']) ?>"
                      alt="<?= esc($shoe['name']) ?>"
-                     class="max-w-full max-h-[380px] object-contain drop-shadow-xl hover:scale-105 transition-all duration-300"
+                     style="transform: <?= esc($gallerySlides[0]['transform']) ?>; transition: opacity 260ms ease, transform 750ms cubic-bezier(0.22, 1, 0.36, 1);"
+                     class="max-w-full max-h-[380px] object-contain drop-shadow-xl"
                      onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80'">
 
                 <?php if ($hasMultipleSlides): ?>
+                    <span id="gallerySlideLabel" class="absolute bottom-4 left-4 z-10 px-2.5 py-1 rounded-full bg-stone-100/95 border border-stone-200 text-stone-700 text-[10px] font-bold uppercase tracking-wider">
+                        <?= esc($gallerySlides[0]['label']) ?>
+                    </span>
+
                     <!-- Slide Dot Indicators -->
-                    <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5 z-10">
+                    <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5 z-10 pointer-events-none">
                         <?php foreach ($gallerySlides as $index => $slide): ?>
                             <button type="button"
                                     data-gallery-dot="<?= $index ?>"
                                     aria-label="Go to slide <?= $index + 1 ?>"
-                                    class="gallery-dot h-2 rounded-full transition-all <?= $index === 0 ? 'w-6 bg-amber-500' : 'w-2 bg-stone-300 hover:bg-stone-400' ?>"></button>
+                                    class="gallery-dot pointer-events-auto h-2 rounded-full transition-all <?= $index === 0 ? 'w-6 bg-amber-500' : 'w-2 bg-stone-300 hover:bg-stone-400' ?>"></button>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
@@ -93,8 +146,8 @@ $hasMultipleSlides = count($gallerySlides) > 1;
                     </button>
                     <div class="flex min-w-0 items-center justify-center gap-2 overflow-x-auto py-1" aria-label="Product images">
                         <?php foreach ($gallerySlides as $index => $slide): ?>
-                            <button type="button" data-gallery-index="<?= $index ?>" aria-label="Show product image <?= $index + 1 ?>" class="gallery-thumb h-14 w-14 shrink-0 rounded-lg border-2 <?= $index === 0 ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-stone-200' ?> bg-white p-1 transition-all">
-                                <img src="<?= esc($slide) ?>" alt="" class="h-full w-full object-contain">
+                            <button type="button" data-gallery-index="<?= $index ?>" aria-label="Show <?= esc($slide['label']) ?>" title="<?= esc($slide['label']) ?>" class="gallery-thumb h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 <?= $index === 0 ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-stone-200' ?> bg-white p-1 transition-all">
+                                <img src="<?= esc($slide['src']) ?>" alt="" style="transform: <?= esc($slide['transform']) ?>;" class="h-full w-full object-contain">
                             </button>
                         <?php endforeach; ?>
                     </div>
@@ -277,6 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const gallerySlides = <?= json_encode($gallerySlides, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
     const galleryStage = document.getElementById('galleryStage');
     const mainImage = document.getElementById('mainShoeImage');
+    const gallerySlideLabel = document.getElementById('gallerySlideLabel');
     const galleryThumbs = document.querySelectorAll('.gallery-thumb');
     const galleryDots = document.querySelectorAll('.gallery-dot');
     const galleryCounter = document.getElementById('galleryCounter');
@@ -291,21 +345,31 @@ document.addEventListener('DOMContentLoaded', function () {
     const showGallerySlide = (index, animate = true) => {
         if (!gallerySlides.length) return;
         activeGalleryIndex = (index + gallerySlides.length) % gallerySlides.length;
+        const slide = gallerySlides[activeGalleryIndex] || {};
+        const nextSrc = slide.src || '';
+        const nextTransform = slide.transform || 'scale(1) translate3d(0, 0, 0)';
+        const nextLabel = slide.label || ('Angle ' + (activeGalleryIndex + 1));
 
         if (mainImage) {
-            if (animate && gallerySlides.length > 1) {
+            const switchingSrc = mainImage.getAttribute('src') !== nextSrc && mainImage.src !== nextSrc;
+            if (animate && switchingSrc) {
                 mainImage.style.opacity = '0.35';
                 setTimeout(() => {
-                    mainImage.src = gallerySlides[activeGalleryIndex];
+                    mainImage.src = nextSrc;
+                    mainImage.style.transform = nextTransform;
                     mainImage.style.opacity = '1';
-                }, 120);
+                }, 130);
             } else {
-                mainImage.src = gallerySlides[activeGalleryIndex];
+                if (nextSrc) mainImage.src = nextSrc;
+                mainImage.style.transform = nextTransform;
             }
         }
 
         if (galleryCounter) {
             galleryCounter.textContent = (activeGalleryIndex + 1) + ' / ' + gallerySlides.length;
+        }
+        if (gallerySlideLabel) {
+            gallerySlideLabel.textContent = nextLabel;
         }
 
         galleryThumbs.forEach((thumb, thumbIndex) => {
@@ -337,7 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (gallerySlides.length > 1 && isAutoPlaying && !isHovered) {
             slideTimer = setInterval(() => {
                 showGallerySlide(activeGalleryIndex + 1, true);
-            }, 3200);
+            }, 3000);
         }
     };
 
@@ -373,7 +437,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Pause temporarily while hovering over the product image stage
+        // Pause temporarily while hovering with a desktop pointer
         galleryStage?.addEventListener('mouseenter', () => {
             isHovered = true;
             stopSlideshowTimer();
@@ -383,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
             startSlideshowTimer();
         });
 
-        // Basic touch swipe support on mobile
+        // Touch swipe support on mobile
         let touchStartX = 0;
         galleryStage?.addEventListener('touchstart', (e) => {
             touchStartX = e.changedTouches[0]?.clientX || 0;
@@ -426,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 id: <?= (int) $shoe['id'] ?>,
                 name: <?= json_encode($shoe['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>,
                 price: <?= $displayPrice ?>,
-                image_url: gallerySlides[activeGalleryIndex] || <?= json_encode($shoe['image_url'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>,
+                image_url: (gallerySlides[activeGalleryIndex] && gallerySlides[activeGalleryIndex].src) || <?= json_encode($shoe['image_url'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>,
                 size: size,
                 qty: 1,
             };

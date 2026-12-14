@@ -41,8 +41,21 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const slides = useMemo(() => {
     if (!shoe) return [];
-    const list = [shoe.image_url, ...(shoe.gallery_images || [])].filter(Boolean);
-    return Array.from(new Set(list));
+    const rawList = Array.from(new Set([shoe.image_url, ...(shoe.gallery_images || [])].filter(Boolean)));
+    if (rawList.length > 1) {
+      return rawList.map((src, idx) => ({
+        src,
+        label: `Angle ${idx + 1}`,
+        transform: 'scale(1) translate3d(0, 0, 0)',
+      }));
+    }
+    const singleSrc = rawList[0] || shoe.image_url;
+    return [
+      { src: singleSrc, label: 'Full View', transform: 'scale(1) translate3d(0, 0, 0)' },
+      { src: singleSrc, label: 'Upper & Toe Detail', transform: 'scale(1.24) translate3d(6%, -4%, 0)' },
+      { src: singleSrc, label: 'Midsole & Heel Profile', transform: 'scale(1.24) translate3d(-6%, 5%, 0)' },
+      { src: singleSrc, label: 'Showcase Perspective', transform: 'scale(1.12) rotate(-4deg)' },
+    ];
   }, [shoe]);
 
   const [selectedSize, setSelectedSize] = useState<string>(sizes[0] || '9');
@@ -62,13 +75,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     if (!shoe || slides.length <= 1 || !isAutoPlaying || isHovered) return;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 3200);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [shoe, slides.length, isAutoPlaying, isHovered]);
 
   if (!shoe) return null;
 
-  const currentImageUrl = slides[activeSlide] || shoe.image_url;
+  const activeSlideObj = slides[activeSlide] || slides[0];
+  const currentImageUrl = activeSlideObj?.src || shoe.image_url;
 
   const handleAdd = () => {
     onAddToCart(shoe, selectedSize);
@@ -144,7 +158,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <img
                 src={currentImageUrl}
                 alt={shoe.name}
-                className="max-h-full max-w-full object-contain drop-shadow-xl hover:scale-105 transition-all duration-300"
+                style={{ transform: activeSlideObj?.transform }}
+                className="max-h-full max-w-full object-contain drop-shadow-xl transition-all duration-700"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
                     'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80';
@@ -152,34 +167,40 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               />
 
               {slides.length > 1 && (
-                <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 z-10">
-                  {slides.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setActiveSlide(idx)}
-                      aria-label={`Slide ${idx + 1}`}
-                      className={`h-1.5 rounded-full transition-all ${
-                        idx === activeSlide ? 'w-5 bg-amber-500' : 'w-1.5 bg-stone-300 hover:bg-stone-400'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <>
+                  <span className="absolute bottom-2.5 left-3 z-10 px-2 py-0.5 rounded-full bg-stone-100/95 border border-stone-200 text-stone-700 text-[10px] font-bold">
+                    {activeSlideObj?.label}
+                  </span>
+                  <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-10 pointer-events-none">
+                    {slides.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveSlide(idx)}
+                        aria-label={`Slide ${idx + 1}`}
+                        className={`pointer-events-auto h-1.5 rounded-full transition-all ${
+                          idx === activeSlide ? 'w-5 bg-amber-500' : 'w-1.5 bg-stone-300 hover:bg-stone-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
               )}
             </div>
 
             {slides.length > 1 && (
               <div className="mt-3 flex items-center justify-center gap-2 w-full overflow-x-auto py-1">
-                {slides.map((src, idx) => (
+                {slides.map((slide, idx) => (
                   <button
-                    key={src + idx}
+                    key={slide.src + slide.label + idx}
                     type="button"
+                    title={slide.label}
                     onClick={() => setActiveSlide(idx)}
-                    className={`h-12 w-12 shrink-0 rounded-lg border-2 bg-white p-1 transition-all ${
+                    className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-white p-1 transition-all ${
                       idx === activeSlide ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-stone-200 hover:border-stone-300'
                     }`}
                   >
-                    <img src={src} alt="" className="h-full w-full object-contain" />
+                    <img src={slide.src} alt="" style={{ transform: slide.transform }} className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
