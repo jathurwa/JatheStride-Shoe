@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Admin Dashboard | ApexStride') ?></title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1917'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='Arial,sans-serif' font-weight='900' font-size='15'%3EAS%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -67,5 +68,6 @@
     <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500">
         CodeIgniter 4 Admin &bull; Vercel Serverless Production Ready
     </footer>
+    <?= $this->renderSection('scripts') ?>
 </body>
 </html>

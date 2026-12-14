@@ -3,7 +3,6 @@ import {
   Search, 
   SlidersHorizontal, 
   ArrowRight, 
-  Flame, 
   Eye, 
   Sparkles, 
   Check, 
@@ -362,7 +361,7 @@ export const Storefront: React.FC<StorefrontProps> = ({
                   <div className="relative bg-stone-100 p-6 flex items-center justify-center h-64 overflow-hidden">
                     {shoe.is_featured === 1 && (
                       <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500 text-stone-950 flex items-center gap-1 shadow-xs">
-                        <Flame className="w-3 h-3" />
+                        <Sparkles className="w-3 h-3" />
                         Featured
                       </span>
                     )}

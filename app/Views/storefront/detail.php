@@ -5,10 +5,14 @@
 <?php
 $displayPrice = !empty($shoe['sale_price']) ? (float) $shoe['sale_price'] : (float) $shoe['price'];
 $galleryImages = json_decode($shoe['gallery_images'] ?? '[]', true);
-$gallerySlides = array_values(array_unique(array_merge(
-    [$shoe['image_url']],
+$gallerySlides = array_values(array_unique(array_filter(array_merge(
+    [$shoe['image_url'] ?? ''],
     is_array($galleryImages) ? $galleryImages : []
-)));
+))));
+if (empty($gallerySlides)) {
+    $gallerySlides = ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80'];
+}
+$hasMultipleSlides = count($gallerySlides) > 1;
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -24,34 +28,77 @@ $gallerySlides = array_values(array_unique(array_merge(
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        <!-- Image Gallery Display -->
+        <!-- Image Slideshow Display (Auto-playing by default) -->
         <div class="space-y-4">
-            <div class="bg-white rounded-3xl border border-stone-200 p-8 sm:p-12 flex items-center justify-center min-h-[420px] relative overflow-hidden shadow-xs">
+            <div id="galleryStage" class="group bg-white rounded-3xl border border-stone-200 p-8 sm:p-12 flex items-center justify-center min-h-[420px] relative overflow-hidden shadow-xs select-none">
                 <?php if (!empty($shoe['is_featured'])): ?>
-                    <span class="absolute top-6 left-6 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500 text-stone-950">
+                    <span class="absolute top-5 left-5 z-10 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500 text-stone-950 shadow-xs">
                         Featured Release
                     </span>
                 <?php endif; ?>
 
-                <img id="mainShoeImage" 
-                     src="<?= esc($shoe['image_url']) ?>" 
-                     alt="<?= esc($shoe['name']) ?>" 
-                     class="max-w-full max-h-[380px] object-contain drop-shadow-xl hover:scale-105 transition-transform duration-300">
+                <?php if ($hasMultipleSlides): ?>
+                    <!-- Slideshow Counter & Auto-play Toggle -->
+                    <div class="absolute top-5 right-5 z-10 flex items-center gap-1.5">
+                        <span id="galleryCounter" class="px-2.5 py-1 rounded-full bg-stone-900/80 text-white text-[11px] font-bold backdrop-blur-xs">
+                            1 / <?= count($gallerySlides) ?>
+                        </span>
+                        <button type="button"
+                                id="galleryToggleAuto"
+                                aria-label="Pause slideshow"
+                                title="Pause or resume automatic slideshow"
+                                class="w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-stone-200 text-stone-800 flex items-center justify-center text-xs shadow-xs transition-colors">
+                            <i id="galleryAutoIcon" class="fa-solid fa-pause"></i>
+                        </button>
+                    </div>
+
+                    <!-- Overlay Prev / Next Controls -->
+                    <button type="button"
+                            id="galleryStagePrev"
+                            aria-label="Previous slide"
+                            class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-stone-900 text-stone-800 hover:text-white border border-stone-200 flex items-center justify-center shadow-md transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button type="button"
+                            id="galleryStageNext"
+                            aria-label="Next slide"
+                            class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-stone-900 text-stone-800 hover:text-white border border-stone-200 flex items-center justify-center shadow-md transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                <?php endif; ?>
+
+                <img id="mainShoeImage"
+                     src="<?= esc($gallerySlides[0]) ?>"
+                     alt="<?= esc($shoe['name']) ?>"
+                     class="max-w-full max-h-[380px] object-contain drop-shadow-xl hover:scale-105 transition-all duration-300"
+                     onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80'">
+
+                <?php if ($hasMultipleSlides): ?>
+                    <!-- Slide Dot Indicators -->
+                    <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5 z-10">
+                        <?php foreach ($gallerySlides as $index => $slide): ?>
+                            <button type="button"
+                                    data-gallery-dot="<?= $index ?>"
+                                    aria-label="Go to slide <?= $index + 1 ?>"
+                                    class="gallery-dot h-2 rounded-full transition-all <?= $index === 0 ? 'w-6 bg-amber-500' : 'w-2 bg-stone-300 hover:bg-stone-400' ?>"></button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
-            <?php if (count($gallerySlides) > 1): ?>
+            <?php if ($hasMultipleSlides): ?>
                 <div class="flex items-center justify-between gap-3">
-                    <button type="button" id="galleryPrevious" aria-label="Previous product image" class="w-10 h-10 shrink-0 rounded-full border border-stone-300 bg-white text-stone-800 hover:bg-stone-100">
+                    <button type="button" id="galleryPrevious" aria-label="Previous product image" class="w-10 h-10 shrink-0 rounded-full border border-stone-300 bg-white text-stone-800 hover:bg-stone-100 transition-colors">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <div class="flex min-w-0 items-center justify-center gap-2 overflow-x-auto py-1" aria-label="Product images">
                         <?php foreach ($gallerySlides as $index => $slide): ?>
-                            <button type="button" data-gallery-index="<?= $index ?>" aria-label="Show product image <?= $index + 1 ?>" class="gallery-thumb h-14 w-14 shrink-0 rounded-lg border-2 <?= $index === 0 ? 'border-amber-500' : 'border-stone-200' ?> bg-white p-1">
+                            <button type="button" data-gallery-index="<?= $index ?>" aria-label="Show product image <?= $index + 1 ?>" class="gallery-thumb h-14 w-14 shrink-0 rounded-lg border-2 <?= $index === 0 ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-stone-200' ?> bg-white p-1 transition-all">
                                 <img src="<?= esc($slide) ?>" alt="" class="h-full w-full object-contain">
                             </button>
                         <?php endforeach; ?>
                     </div>
-                    <button type="button" id="galleryNext" aria-label="Next product image" class="w-10 h-10 shrink-0 rounded-full border border-stone-300 bg-white text-stone-800 hover:bg-stone-100">
+                    <button type="button" id="galleryNext" aria-label="Next product image" class="w-10 h-10 shrink-0 rounded-full border border-stone-300 bg-white text-stone-800 hover:bg-stone-100 transition-colors">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
@@ -79,11 +126,11 @@ $gallerySlides = array_values(array_unique(array_merge(
             </div>
 
             <!-- Price & Stock -->
-            <div class="flex items-baseline gap-4">
+            <div class="flex items-baseline gap-4 flex-wrap">
                 <span class="text-3xl font-black text-stone-950">
                     KSH <?= number_format($displayPrice, 2) ?>
                 </span>
-                <?php if (!empty($shoe['sale_price'])): ?>
+                <?php if (!empty($shoe['sale_price']) && (float)$shoe['sale_price'] < (float)$shoe['price']): ?>
                     <span class="text-lg text-stone-400 line-through">
                         KSH <?= number_format((float)$shoe['price'], 2) ?>
                     </span>
@@ -106,7 +153,7 @@ $gallerySlides = array_values(array_unique(array_merge(
 
             <!-- Description -->
             <div class="border-t border-stone-200 pt-5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Description & Build</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Description &amp; Build</h3>
                 <p class="text-sm text-stone-600 leading-relaxed">
                     <?= nl2br(esc($shoe['description'])) ?>
                 </p>
@@ -128,26 +175,28 @@ $gallerySlides = array_values(array_unique(array_merge(
             <div class="border-t border-stone-200 pt-5">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-stone-700">Select EU Size</span>
-                    <span class="text-xs text-amber-600 font-semibold cursor-pointer hover:underline">Size Guide<a href="https://www.grivetoutdoors.com/pages/shoe-size-chart?srsltid=AU7gw4U9UU6lVDLBa1onkWqQFVwEk9FVsNgtu6PkGaHvesHltZgBuxuS" target="_blank" class="text-amber-600 hover:text-amber-400">View Size Chart</a></span>
+                    <a href="https://www.grivetoutdoors.com/pages/shoe-size-chart?srsltid=AU7gw4U9UU6lVDLBa1onkWqQFVwEk9FVsNgtu6PkGaHvesHltZgBuxuS" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-600 font-semibold hover:text-amber-500 hover:underline">
+                        View Size Guide
+                    </a>
                 </div>
                 <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                        <?php foreach ($sizes as $size): ?>
-                            <?php
-                                $normalizedSize = trim($size);
-                                $isTrackedSize = array_key_exists($normalizedSize, $sizeStock);
-                                $sizeQuantity = $isTrackedSize ? (int) $sizeStock[$normalizedSize] : null;
-                                $isOutOfStock = $isTrackedSize && $sizeQuantity < 1;
-                                $isSelectedSize = $normalizedSize === $firstAvailableSize;
-                            ?>
-                            <button type="button" 
-                                    data-size="<?= esc($normalizedSize) ?>"
-                                    <?= $isOutOfStock ? 'disabled aria-disabled="true"' : '' ?>
-                                    class="size-btn py-2.5 text-xs font-bold rounded-xl border border-stone-300 hover:border-stone-900 text-stone-800 transition-all <?= $isSelectedSize ? 'bg-stone-950 text-white' : 'bg-white' ?> <?= $isOutOfStock ? 'opacity-40 cursor-not-allowed line-through' : '' ?>">
-                                <?= esc($normalizedSize) ?>
-                                <?php if ($isTrackedSize): ?><span class="block text-[10px] font-medium"><?= $sizeQuantity ?> left</span><?php endif; ?>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php foreach ($sizes as $size): ?>
+                        <?php
+                            $normalizedSize = trim($size);
+                            $isTrackedSize = array_key_exists($normalizedSize, $sizeStock);
+                            $sizeQuantity = $isTrackedSize ? (int) $sizeStock[$normalizedSize] : null;
+                            $isOutOfStock = $isTrackedSize && $sizeQuantity < 1;
+                            $isSelectedSize = $normalizedSize === $firstAvailableSize;
+                        ?>
+                        <button type="button"
+                                data-size="<?= esc($normalizedSize) ?>"
+                                <?= $isOutOfStock ? 'disabled aria-disabled="true"' : '' ?>
+                                class="size-btn py-2.5 text-xs font-bold rounded-xl border border-stone-300 hover:border-stone-900 text-stone-800 transition-all <?= $isSelectedSize ? 'bg-stone-950 text-white' : 'bg-white' ?> <?= $isOutOfStock ? 'opacity-40 cursor-not-allowed line-through' : '' ?>">
+                            <?= esc($normalizedSize) ?>
+                            <?php if ($isTrackedSize): ?><span class="block text-[10px] font-medium"><?= $sizeQuantity ?> left</span><?php endif; ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
             <!-- Purchase CTAs -->
@@ -224,37 +273,142 @@ $gallerySlides = array_values(array_unique(array_merge(
 
 <?php $this->section('scripts') ?>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', function () {
     const gallerySlides = <?= json_encode($gallerySlides, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+    const galleryStage = document.getElementById('galleryStage');
     const mainImage = document.getElementById('mainShoeImage');
     const galleryThumbs = document.querySelectorAll('.gallery-thumb');
-    let activeGalleryIndex = 0;
+    const galleryDots = document.querySelectorAll('.gallery-dot');
+    const galleryCounter = document.getElementById('galleryCounter');
+    const galleryToggleAuto = document.getElementById('galleryToggleAuto');
+    const galleryAutoIcon = document.getElementById('galleryAutoIcon');
 
-    const showGallerySlide = (index) => {
+    let activeGalleryIndex = 0;
+    let isAutoPlaying = gallerySlides.length > 1;
+    let isHovered = false;
+    let slideTimer = null;
+
+    const showGallerySlide = (index, animate = true) => {
+        if (!gallerySlides.length) return;
         activeGalleryIndex = (index + gallerySlides.length) % gallerySlides.length;
-        if (mainImage) mainImage.src = gallerySlides[activeGalleryIndex];
+
+        if (mainImage) {
+            if (animate && gallerySlides.length > 1) {
+                mainImage.style.opacity = '0.35';
+                setTimeout(() => {
+                    mainImage.src = gallerySlides[activeGalleryIndex];
+                    mainImage.style.opacity = '1';
+                }, 120);
+            } else {
+                mainImage.src = gallerySlides[activeGalleryIndex];
+            }
+        }
+
+        if (galleryCounter) {
+            galleryCounter.textContent = (activeGalleryIndex + 1) + ' / ' + gallerySlides.length;
+        }
+
         galleryThumbs.forEach((thumb, thumbIndex) => {
-            thumb.classList.toggle('border-amber-500', thumbIndex === activeGalleryIndex);
-            thumb.classList.toggle('border-stone-200', thumbIndex !== activeGalleryIndex);
+            const active = thumbIndex === activeGalleryIndex;
+            thumb.classList.toggle('border-amber-500', active);
+            thumb.classList.toggle('ring-2', active);
+            thumb.classList.toggle('ring-amber-500/20', active);
+            thumb.classList.toggle('border-stone-200', !active);
+        });
+
+        galleryDots.forEach((dot, dotIndex) => {
+            const active = dotIndex === activeGalleryIndex;
+            dot.classList.toggle('w-6', active);
+            dot.classList.toggle('bg-amber-500', active);
+            dot.classList.toggle('w-2', !active);
+            dot.classList.toggle('bg-stone-300', !active);
         });
     };
 
-    document.getElementById('galleryPrevious')?.addEventListener('click', () => showGallerySlide(activeGalleryIndex - 1));
-    document.getElementById('galleryNext')?.addEventListener('click', () => showGallerySlide(activeGalleryIndex + 1));
-    galleryThumbs.forEach((thumb) => {
-        thumb.addEventListener('click', () => showGallerySlide(Number(thumb.dataset.galleryIndex)));
-    });
+    const stopSlideshowTimer = () => {
+        if (slideTimer) {
+            clearInterval(slideTimer);
+            slideTimer = null;
+        }
+    };
+
+    const startSlideshowTimer = () => {
+        stopSlideshowTimer();
+        if (gallerySlides.length > 1 && isAutoPlaying && !isHovered) {
+            slideTimer = setInterval(() => {
+                showGallerySlide(activeGalleryIndex + 1, true);
+            }, 3200);
+        }
+    };
+
+    const navigateManual = (targetIndex) => {
+        showGallerySlide(targetIndex, true);
+        startSlideshowTimer();
+    };
+
+    if (gallerySlides.length > 1) {
+        document.getElementById('galleryPrevious')?.addEventListener('click', () => navigateManual(activeGalleryIndex - 1));
+        document.getElementById('galleryNext')?.addEventListener('click', () => navigateManual(activeGalleryIndex + 1));
+        document.getElementById('galleryStagePrev')?.addEventListener('click', () => navigateManual(activeGalleryIndex - 1));
+        document.getElementById('galleryStageNext')?.addEventListener('click', () => navigateManual(activeGalleryIndex + 1));
+
+        galleryThumbs.forEach((thumb) => {
+            thumb.addEventListener('click', () => navigateManual(Number(thumb.dataset.galleryIndex)));
+        });
+
+        galleryDots.forEach((dot) => {
+            dot.addEventListener('click', () => navigateManual(Number(dot.dataset.galleryDot)));
+        });
+
+        galleryToggleAuto?.addEventListener('click', () => {
+            isAutoPlaying = !isAutoPlaying;
+            if (galleryAutoIcon) {
+                galleryAutoIcon.className = isAutoPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+            }
+            galleryToggleAuto.setAttribute('aria-label', isAutoPlaying ? 'Pause slideshow' : 'Play slideshow');
+            if (isAutoPlaying) {
+                startSlideshowTimer();
+            } else {
+                stopSlideshowTimer();
+            }
+        });
+
+        // Pause temporarily while hovering over the product image stage
+        galleryStage?.addEventListener('mouseenter', () => {
+            isHovered = true;
+            stopSlideshowTimer();
+        });
+        galleryStage?.addEventListener('mouseleave', () => {
+            isHovered = false;
+            startSlideshowTimer();
+        });
+
+        // Basic touch swipe support on mobile
+        let touchStartX = 0;
+        galleryStage?.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0]?.clientX || 0;
+        }, { passive: true });
+        galleryStage?.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0]?.clientX || 0;
+            const deltaX = touchEndX - touchStartX;
+            if (Math.abs(deltaX) > 40) {
+                navigateManual(deltaX < 0 ? activeGalleryIndex + 1 : activeGalleryIndex - 1);
+            }
+        }, { passive: true });
+
+        // Start slideshow automatically by default
+        startSlideshowTimer();
+    }
 
     const sizeButtons = document.querySelectorAll('.size-btn');
     const selectedInput = document.getElementById('selectedSize');
     const addBtn = document.getElementById('addToBagBtn');
 
-    sizeButtons.forEach(btn => {
+    sizeButtons.forEach((btn) => {
         if (btn.disabled) return;
         btn.addEventListener('click', () => {
-            // clear others
-            sizeButtons.forEach(b => b.classList.remove('bg-stone-950','text-white'));
-            btn.classList.add('bg-stone-950','text-white');
+            sizeButtons.forEach((b) => b.classList.remove('bg-stone-950', 'text-white'));
+            btn.classList.add('bg-stone-950', 'text-white');
             const sz = btn.getAttribute('data-size');
             if (selectedInput) selectedInput.value = sz;
         });
@@ -268,9 +422,8 @@ document.addEventListener('DOMContentLoaded', function(){
                 return;
             }
 
-            // Basic localStorage cart implementation
             const shoe = {
-                id: <?= (int)$shoe['id'] ?>,
+                id: <?= (int) $shoe['id'] ?>,
                 name: <?= json_encode($shoe['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>,
                 price: <?= $displayPrice ?>,
                 image_url: gallerySlides[activeGalleryIndex] || <?= json_encode($shoe['image_url'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>,
@@ -285,8 +438,8 @@ document.addEventListener('DOMContentLoaded', function(){
             } catch (error) {
                 localStorage.removeItem('cart');
             }
-            // merge same item+size
-            const idx = cart.findIndex(i => i.id === shoe.id && i.size === shoe.size);
+
+            const idx = cart.findIndex((i) => i.id === shoe.id && i.size === shoe.size);
             if (idx > -1) {
                 cart[idx].qty += 1;
                 cart[idx].image_url = shoe.image_url;

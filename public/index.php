@@ -2,17 +2,32 @@
 
 /**
  * CodeIgniter 4 Vercel Serverless Public Entry Point
- * 
+ *
  * Configured specifically for AWS Lambda / Vercel Serverless execution.
  * Handles /tmp writable directories, session paths, and boots the CI4 application.
  */
 
-// 1. Force serverless PHP settings
-ini_set('display_errors', '0');
+// 1. Force serverless PHP settings based on environment
+$resolvedEnv = getenv('CI_ENVIRONMENT');
+if ($resolvedEnv === false || $resolvedEnv === '') {
+    $resolvedEnv = $_ENV['CI_ENVIRONMENT'] ?? $_SERVER['CI_ENVIRONMENT'] ?? 'production';
+}
+
+if (! defined('ENVIRONMENT')) {
+    define('ENVIRONMENT', $resolvedEnv);
+}
+
+if (ENVIRONMENT === 'development' || ! empty(getenv('CI_DEBUG'))) {
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+} else {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+}
 error_reporting(E_ALL & ~E_DEPRECATED);
 
 // Redirect session storage to /tmp on serverless environments
-if (!empty(getenv('VERCEL')) || !empty(getenv('AWS_LAMBDA_FUNCTION_NAME')) || !is_writable(sys_get_temp_dir())) {
+if (! empty(getenv('VERCEL')) || ! empty(getenv('AWS_LAMBDA_FUNCTION_NAME')) || ! is_writable(sys_get_temp_dir())) {
     $tmpDir = '/tmp/ci4_writable';
     @mkdir($tmpDir . '/session', 0777, true);
     @mkdir($tmpDir . '/cache', 0777, true);
@@ -41,11 +56,6 @@ if (getcwd() !== FCPATH) {
     chdir(FCPATH);
 }
 
-// Ensure an application environment is defined early to avoid
-// calls to log_message() triggering undefined constant errors
-if (! defined('ENVIRONMENT')) {
-    define('ENVIRONMENT', 'development');
-}
 /*
  *---------------------------------------------------------------
  * BOOTSTRAP THE APPLICATION

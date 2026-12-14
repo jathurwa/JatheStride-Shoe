@@ -7,8 +7,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                <i class="fa-solid fa-fire-flame-curved"></i>
-                <span>2025 Serverless Collection</span>
+                <i class="fa-solid fa-bolt"></i>
+                <span>Featured Collection</span>
             </span>
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
                 ENGINEERED FOR <br><span class="text-amber-500">EVERY STRIDE.</span>

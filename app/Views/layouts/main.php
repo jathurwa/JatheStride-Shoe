@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'ApexStride | Premium Footwear') ?></title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1917'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='Arial,sans-serif' font-weight='900' font-size='15'%3EAS%3C/text%3E%3C/svg%3E">
+    <link rel="alternate icon" href="<?= base_url('favicon.ico') ?>">
     <!-- Tailwind CSS via Official CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -46,7 +48,7 @@
             <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-600">
                 <a href="<?= base_url() ?>#catalog" class="hover:text-stone-950 transition-colors">All Shoes</a>
                 <a href="<?= base_url('offers') ?>#catalog" class="inline-flex items-center gap-1.5 text-rose-600 font-bold hover:text-rose-700 transition-colors">
-                    <i class="fa-solid fa-fire text-xs text-rose-500"></i>
+                    <i class="fa-solid fa-tag text-xs text-rose-500"></i>
                     <span>Offers</span>
                 </a>
                 <a href="<?= base_url('category/sneakers') ?>#catalog" class="hover:text-stone-950 transition-colors">Sneakers</a>
@@ -79,10 +81,10 @@
                     <span class="sm:hidden">Admin</span>
                 </a>
 
-                <button class="relative p-2 text-stone-700 hover:text-stone-950" aria-label="Shopping Bag">
+                <a href="<?= base_url('cart') ?>" class="relative p-2 text-stone-700 hover:text-stone-950" aria-label="Shopping Bag">
                     <i class="fa-solid fa-bag-shopping text-lg"></i>
-                    <span class="absolute top-1 right-0 w-4 h-4 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-                </button>
+                    <span id="headerCartBadge" class="absolute top-1 right-0 w-4 h-4 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </a>
             </div>
         </div>
 
@@ -147,5 +149,19 @@
             <p class="text-stone-400">Designed by <strong class="text-stone-200"><a href="https://elvis-portfolio-ejcb.vercel.app" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors underline decoration-stone-600 underline-offset-2">Elvis Ochieng</a></strong></p>
         </div>
     </footer>
+    <script>
+    (function () {
+        try {
+            var badge = document.getElementById('headerCartBadge');
+            if (!badge) return;
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (Array.isArray(cart)) {
+                var count = cart.reduce(function (sum, item) { return sum + (Number(item.qty) || 1); }, 0);
+                badge.textContent = String(count);
+            }
+        } catch (e) {}
+    })();
+    </script>
+    <?= $this->renderSection('scripts') ?>
 </body>
 </html>

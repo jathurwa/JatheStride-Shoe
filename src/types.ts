@@ -17,6 +17,7 @@ export interface Shoe {
   sale_price?: number | null;
   description: string;
   image_url: string;
+  gallery_images?: string[];
   cloudinary_public_id?: string | null;
   sizes_available: string;
   colors_available?: string | null;

@@ -5,7 +5,10 @@ import {
   Terminal, 
   Store, 
   Cloud,
-  CheckCircle2
+  CheckCircle2,
+  Search,
+  Tag,
+  X
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -16,6 +19,9 @@ interface HeaderProps {
   cartCount: number;
   onOpenCart: () => void;
   isAdminLoggedIn: boolean;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  offersCount?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -26,6 +32,9 @@ export const Header: React.FC<HeaderProps> = ({
   cartCount,
   onOpenCart,
   isAdminLoggedIn,
+  searchQuery = '',
+  onSearchChange,
+  offersCount = 0,
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200">
@@ -82,6 +91,26 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Storefront
           </button>
+          {/* Offers Navigation Link */}
+          <button
+            onClick={() => {
+              setCurrentView('store');
+              setSelectedCategory('offers');
+            }}
+            className={`transition-colors py-1 flex items-center gap-1.5 ${
+              currentView === 'store' && selectedCategory === 'offers'
+                ? 'text-rose-600 font-bold border-b-2 border-rose-600'
+                : 'text-rose-600 hover:text-rose-700 font-semibold'
+            }`}
+          >
+            <Tag className="w-3.5 h-3.5 text-rose-500" />
+            <span>Offers</span>
+            {offersCount > 0 && (
+              <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.2 rounded-full font-bold">
+                {offersCount}
+              </span>
+            )}
+          </button>
           <button
             onClick={() => {
               setCurrentView('store');
@@ -134,10 +163,52 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Formal
           </button>
+          <button
+            onClick={() => {
+              setCurrentView('store');
+              setSelectedCategory('casual');
+            }}
+            className={`transition-colors py-1 ${
+              currentView === 'store' && selectedCategory === 'casual'
+                ? 'text-stone-950 font-bold border-b-2 border-amber-600'
+                : 'hover:text-stone-950'
+            }`}
+          >
+            Casual
+          </button>
+          <button
+            onClick={() => {
+              setCurrentView('store');
+              setSelectedCategory('kids');
+            }}
+            className={`transition-colors py-1 px-2 rounded-md ${
+              currentView === 'store' && selectedCategory === 'kids'
+                ? 'bg-amber-500 text-stone-950 font-black shadow-xs'
+                : 'bg-amber-50 text-amber-700 font-bold hover:bg-amber-100'
+            }`}
+          >
+            Kids
+          </button>
         </nav>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Quick Offers Button on Small Screens */}
+          <button
+            onClick={() => {
+              setCurrentView('store');
+              setSelectedCategory('offers');
+            }}
+            className={`md:hidden text-xs font-bold px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 ${
+              currentView === 'store' && selectedCategory === 'offers'
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-rose-50 text-rose-700 border-rose-200'
+            }`}
+          >
+            <Tag className="w-3 h-3" />
+            <span>Offers</span>
+          </button>
+
           {/* DevOps Inspector Button */}
           <button
             onClick={() => setCurrentView('devops')}
@@ -184,6 +255,30 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Mobile Search Area (available prominently in mobile view) */}
+      {currentView === 'store' && onSearchChange && (
+        <div className="md:hidden bg-stone-50 border-t border-stone-200 px-4 py-2.5">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search shoes, sneakers, sizes, colors..."
+              className="w-full pl-9 pr-8 py-2 bg-white text-stone-900 placeholder-stone-400 text-xs rounded-xl border border-stone-300 focus:outline-hidden focus:border-stone-900 focus:ring-1 focus:ring-stone-900 shadow-2xs"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-2.5 p-1 text-stone-400 hover:text-stone-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };
