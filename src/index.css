@@ -1,1 +1,63 @@
 @import "tailwindcss";
+
+/* Temporary seasonal ambient overlays (active strictly via [data-season]) */
+@keyframes seasonal-snow-fall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 20px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 104vh, 0);
+  }
+}
+
+@keyframes seasonal-confetti-drift {
+  0% {
+    transform: translate3d(0, -14px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 24px), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 24px) * -0.4), 104vh, 0) rotate(360deg);
+  }
+}
+
+.seasonal-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-name: seasonal-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.seasonal-confetti {
+  position: absolute;
+  top: -14px;
+  border-radius: 1px;
+  will-change: transform;
+  animation-name: seasonal-confetti-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effects-layer {
+    display: none !important;
+  }
+}
+
+/* Scoped festive accent line under sticky header and above footer */
+[data-season="christmas"] .seasonal-footer-edge {
+  border-top: 2px solid #991b1b;
+  box-shadow: inset 0 1px 0 rgba(212, 168, 67, 0.45);
+}
+
+[data-season="newyear"] .seasonal-footer-edge {
+  border-top: 2px solid #d4a843;
+  box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.25);
+}

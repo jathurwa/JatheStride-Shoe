@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Header } from './components/Header';
 import { Storefront } from './components/Storefront';
 import { AdminPanel } from './components/AdminPanel';
 import { DevOpsHub } from './components/DevOpsHub';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
+import { SeasonalBanner } from './components/SeasonalBanner';
+import { SeasonalEffects } from './components/SeasonalEffects';
+import { resolveSeasonalTheme } from './utils/seasonalTheme';
 import { INITIAL_SHOES, INITIAL_CATEGORIES } from './data/initialData';
 import { Shoe, Category, CartItem } from './types';
 import { Cloud, Server, Database, CheckCircle2 } from 'lucide-react';
@@ -20,6 +23,34 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const season = useMemo(() => resolveSeasonalTheme(), []);
+  const [isSeasonalBannerDismissed, setIsSeasonalBannerDismissed] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(`seasonal_banner_dismissed_${resolveSeasonalTheme()}`) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (season === 'default') {
+      document.documentElement.removeAttribute('data-season');
+    } else {
+      document.documentElement.setAttribute('data-season', season);
+    }
+    return () => {
+      document.documentElement.removeAttribute('data-season');
+    };
+  }, [season]);
+
+  const handleDismissSeasonalBanner = () => {
+    setIsSeasonalBannerDismissed(true);
+    try {
+      sessionStorage.setItem(`seasonal_banner_dismissed_${season}`, '1');
+    } catch {
+      // Ignore storage access errors in restricted frames
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -110,13 +141,24 @@ export default function App() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 font-sans selection:bg-amber-500 selection:text-stone-950">
+    <div
+      data-season={season !== 'default' ? season : undefined}
+      className="min-h-screen flex flex-col bg-stone-50 text-stone-900 font-sans selection:bg-amber-500 selection:text-stone-950"
+    >
+      {/* Subtle non-blocking seasonal ambient overlay */}
+      <SeasonalEffects season={season} />
+
       {/* Toast notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl border border-stone-800 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
+      )}
+
+      {/* Slim non-sticky seasonal greeting strip (auto-hides on Jan 7) */}
+      {season !== 'default' && !isSeasonalBannerDismissed && (
+        <SeasonalBanner season={season} onDismiss={handleDismissSeasonalBanner} />
       )}
 
       {/* Navigation Header */}
@@ -177,6 +219,7 @@ export default function App() {
             onGoToAdmin={() => setCurrentView('admin')}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
+            season={season}
           />
         )}
 
@@ -217,7 +260,7 @@ export default function App() {
       />
 
       {/* Footer */}
-      <footer className="bg-stone-950 text-stone-400 text-xs border-t border-stone-900 mt-20">
+      <footer className="seasonal-footer-edge bg-stone-950 text-stone-400 text-xs border-t border-stone-900 mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div className="space-y-3">
             <span className="text-white font-black tracking-wider text-base">APEX<span className="text-amber-600">STRIDE</span></span>

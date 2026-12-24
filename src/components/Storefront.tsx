@@ -13,6 +13,11 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Shoe, Category } from '../types';
+import { SEASONAL_THEMES, SeasonalThemeId } from '../utils/seasonalTheme';
+import christmasHeroImg from '../assets/images/christmas_hero_backdrop_1798142954518.jpg';
+import newyearHeroImg from '../assets/images/newyear_hero_backdrop_1798142956833.jpg';
+import christmasCardImg from '../assets/images/christmas_card_accent_1798142957979.jpg';
+import newyearCardImg from '../assets/images/newyear_card_accent_1798142957942.jpg';
 
 interface StorefrontProps {
   shoes: Shoe[];
@@ -24,6 +29,7 @@ interface StorefrontProps {
   onGoToAdmin: () => void;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
+  season?: SeasonalThemeId;
 }
 
 export const Storefront: React.FC<StorefrontProps> = ({
@@ -36,6 +42,7 @@ export const Storefront: React.FC<StorefrontProps> = ({
   onGoToAdmin,
   searchQuery,
   onSearchChange,
+  season = 'default',
 }) => {
   const [internalQuery, setInternalQuery] = useState('');
   const activeQuery = searchQuery !== undefined ? searchQuery : internalQuery;
@@ -146,33 +153,156 @@ export const Storefront: React.FC<StorefrontProps> = ({
   return (
     <div className="space-y-12 pb-20">
       {/* Hero Section */}
-      <section className="relative bg-stone-900 text-white overflow-hidden py-16 lg:py-20 border-b border-stone-800">
+      <section
+        className={`relative text-white overflow-hidden py-16 lg:py-20 border-b ${
+          season === 'christmas'
+            ? 'bg-[#0b2b20] border-[#d4a843]/30'
+            : season === 'newyear'
+            ? 'bg-[#070b18] border-[#e5c158]/30'
+            : 'bg-stone-900 border-stone-800'
+        }`}
+      >
+        {/* Seasonal photographic hero backdrop (automatically omitted when default) */}
+        {season === 'christmas' && (
+          <>
+            <img
+              src={christmasHeroImg}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-85"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071c15]/88 via-[#0a231a]/62 to-[#140a0c]/72"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#991b1b] via-[#d4a843] to-[#14532d]"
+            />
+          </>
+        )}
+        {season === 'newyear' && (
+          <>
+            <img
+              src={newyearHeroImg}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-85"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050814]/86 via-[#080d1f]/62 to-[#090d1a]/75"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-[#e5c158] to-transparent"
+            />
+          </>
+        )}
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>2025 Serverless Collection &bull; CodeIgniter 4 Core</span>
-            </span>
+            {season === 'christmas' ? (
+              <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-wider text-[#f3d27a]">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M12 2L9.2 8.2H14.8L12 2ZM12 6.5L7.3 13.4H16.7L12 6.5ZM12 11.4L5.8 18.8H18.2L12 11.4Z"
+                    fill="#1f6f4a"
+                    stroke="#f3d27a"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  <rect x="10.8" y="18.8" width="2.4" height="3.2" rx="0.5" fill="#d4a843" />
+                  <circle cx="12" cy="2.2" r="1.4" fill="#fde68a" />
+                  <circle cx="9.6" cy="15.2" r="1" fill="#dc2626" />
+                  <circle cx="14.2" cy="12" r="0.9" fill="#dc2626" />
+                </svg>
+                <span>{SEASONAL_THEMES.christmas.heroLabel}</span>
+                <span aria-hidden="true" className="opacity-50">
+                  &middot;
+                </span>
+                <span className="font-normal text-stone-100/95">
+                  {SEASONAL_THEMES.christmas.heroGreeting}
+                </span>
+              </div>
+            ) : season === 'newyear' ? (
+              <div className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-wider text-[#f5dc84]">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M12 2L13.7 8.3L20 10L13.7 11.7L12 18L10.3 11.7L4 10L10.3 8.3L12 2Z"
+                    fill="#e5c158"
+                  />
+                  <path
+                    d="M18.5 14.5L19.2 16.8L21.5 17.5L19.2 18.2L18.5 20.5L17.8 18.2L15.5 17.5L17.8 16.8L18.5 14.5Z"
+                    fill="#fef08a"
+                  />
+                </svg>
+                <span>{SEASONAL_THEMES.newyear.heroLabel}</span>
+                <span aria-hidden="true" className="opacity-50">
+                  &middot;
+                </span>
+                <span className="font-normal text-stone-100/95">
+                  {SEASONAL_THEMES.newyear.heroGreeting}
+                </span>
+              </div>
+            ) : (
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>2025 Serverless Collection &bull; CodeIgniter 4 Core</span>
+              </span>
+            )}
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
               ENGINEERED FOR <br />
-              <span className="text-amber-500">EVERY STRIDE.</span>
+              <span
+                className={
+                  season === 'christmas'
+                    ? 'text-[#f3d27a]'
+                    : season === 'newyear'
+                    ? 'text-[#e5c158]'
+                    : 'text-amber-500'
+                }
+              >
+                {season === 'newyear' ? 'EVERY STRIDE IN 2027.' : 'EVERY STRIDE.'}
+              </span>
             </h1>
 
-            <p className="text-stone-400 text-sm sm:text-base max-w-lg leading-relaxed">
+            <p className="text-stone-200/90 text-sm sm:text-base max-w-lg leading-relaxed">
               Explore lightweight racing shoes, handcrafted leather formal wear, rugged outdoor boots, and iconic everyday sneakers. Powered by CodeIgniter 4 with direct serverless execution on Vercel.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href="#catalog"
-                className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-all shadow-lg hover:shadow-amber-500/25"
+                className={`px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg ${
+                  season === 'christmas'
+                    ? 'bg-[#b91c1c] hover:bg-[#991b1b] text-white'
+                    : season === 'newyear'
+                    ? 'bg-[#e5c158] hover:bg-[#f0d16d] text-[#090d1a]'
+                    : 'bg-amber-500 hover:bg-amber-400 text-stone-950 hover:shadow-amber-500/25'
+                }`}
               >
                 Explore Footwear ({shoes.length}) &darr;
               </a>
               <button
                 onClick={onGoToAdmin}
-                className="px-5 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-xs transition-all border border-stone-700"
+                className="px-5 py-3 rounded-xl bg-stone-900/75 hover:bg-stone-800/90 text-stone-100 font-semibold text-xs transition-all border border-white/20 backdrop-blur-xs"
               >
                 Admin CRUD & Cloud Uploads
               </button>
@@ -182,27 +312,61 @@ export const Storefront: React.FC<StorefrontProps> = ({
           {/* Hero Featured Card */}
           {featuredShoe && (
             <div className="relative flex justify-center">
-              <div className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/20 to-orange-500/10 absolute -top-4 -left-4 blur-2xl" />
+              <div
+                className={`w-72 h-72 sm:w-96 sm:h-96 rounded-full absolute -top-4 -left-4 blur-2xl ${
+                  season === 'christmas'
+                    ? 'bg-gradient-to-tr from-[#b91c1c]/35 to-[#d4a843]/25'
+                    : season === 'newyear'
+                    ? 'bg-gradient-to-tr from-[#e5c158]/30 to-sky-400/15'
+                    : 'bg-gradient-to-tr from-amber-500/20 to-orange-500/10'
+                }`}
+              />
               <div 
                 onClick={() => onSelectShoe(featuredShoe)}
-                className="relative z-10 w-full max-w-md bg-stone-950/60 border border-stone-800 rounded-3xl p-6 backdrop-blur-md cursor-pointer hover:border-amber-500/50 transition-all group"
+                className={`relative z-10 w-full max-w-md overflow-hidden bg-stone-950/75 border rounded-3xl p-6 backdrop-blur-md cursor-pointer transition-all group ${
+                  season === 'christmas'
+                    ? 'border-[#d4a843]/40 hover:border-[#d4a843]/80'
+                    : season === 'newyear'
+                    ? 'border-[#e5c158]/40 hover:border-[#e5c158]/80'
+                    : 'border-stone-800 hover:border-amber-500/50'
+                }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded">
-                    Featured Shoe
+                {season !== 'default' && (
+                  <>
+                    <img
+                      src={season === 'christmas' ? christmasCardImg : newyearCardImg}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-45"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/55"
+                    />
+                  </>
+                )}
+
+                <div className="relative z-10 flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                    {season === 'christmas'
+                      ? 'Holiday Featured Pair'
+                      : season === 'newyear'
+                      ? '2027 Featured Pair'
+                      : 'Featured Shoe'}
                   </span>
-                  <span className="text-xs text-stone-400 font-medium">
+                  <span className="text-xs text-stone-300 font-medium">
                     {featuredShoe.category_name}
                   </span>
                 </div>
-                <div className="h-48 flex items-center justify-center overflow-hidden my-3">
+                <div className="relative z-10 h-48 flex items-center justify-center overflow-hidden my-3">
                   <img
                     src={featuredShoe.image_url}
                     alt={featuredShoe.name}
                     className="max-h-full object-contain -rotate-12 group-hover:rotate-0 transition-transform duration-500 drop-shadow-2xl"
                   />
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-stone-800">
+                <div className="relative z-10 flex items-center justify-between pt-3 border-t border-white/15">
                   <div>
                     <h3 className="font-bold text-sm text-white group-hover:text-amber-400 transition-colors">
                       {featuredShoe.name}

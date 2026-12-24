@@ -3,34 +3,49 @@
 <?= $this->section('content') ?>
 
 <!-- Hero Section -->
-<section class="relative bg-stone-900 text-white overflow-hidden py-16 lg:py-24 border-b border-stone-800">
+<section class="seasonal-hero relative bg-stone-900 text-white overflow-hidden py-16 lg:py-24 border-b border-stone-800">
+    <!-- Seasonal photographic backdrops (auto-shown strictly during Christmas & New Year 2027 windows) -->
+    <img id="heroChristmasBg" src="<?= base_url('images/seasonal/christmas-hero.jpg') ?>" alt="" aria-hidden="true" class="seasonal-bg-christmas pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-85" style="display: none;">
+    <img id="heroNewYearBg" src="<?= base_url('images/seasonal/newyear-hero.jpg') ?>" alt="" aria-hidden="true" class="seasonal-bg-newyear pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-85" style="display: none;">
+    <div aria-hidden="true" class="seasonal-hero-scrim pointer-events-none absolute inset-0" style="display: none;"></div>
+    <div aria-hidden="true" class="seasonal-hero-edge pointer-events-none absolute top-0 inset-x-0 h-[3px]" style="display: none;"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span id="heroDefaultKicker" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                 <i class="fa-solid fa-bolt"></i>
                 <span>Featured Collection</span>
             </span>
+            <p id="heroSeasonalKicker" class="items-center gap-2.5 text-xs font-semibold tracking-wider seasonal-hero-accent" style="display: none;">
+                <span id="heroSeasonalIcon" aria-hidden="true" class="shrink-0"></span>
+                <span id="heroSeasonalLabel"></span>
+                <span aria-hidden="true" class="opacity-50">&middot;</span>
+                <span id="heroSeasonalNote" class="font-normal text-stone-100/95"></span>
+            </p>
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-                ENGINEERED FOR <br><span class="text-amber-500">EVERY STRIDE.</span>
+                ENGINEERED FOR <br><span id="heroHeadlineAccent" class="seasonal-hero-accent text-amber-500">EVERY STRIDE.</span>
             </h1>
-            <p class="text-stone-400 text-base sm:text-lg max-w-lg leading-relaxed">
+            <p class="text-stone-200/90 text-base sm:text-lg max-w-lg leading-relaxed">
                 Explore lightweight racing shoes, handcrafted leather formal wear, rugged outdoor boots, and iconic everyday sneakers. Powered by CodeIgniter 4 and Vercel edge delivery.
             </p>
             <div class="flex flex-wrap items-center gap-4 pt-2">
-                <a href="#catalog" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-all shadow-lg hover:shadow-amber-500/25">
+                <a href="#catalog" class="seasonal-hero-cta px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-all shadow-lg hover:shadow-amber-500/25">
                     Browse All Shoes &darr;
                 </a>
-                <a href="<?= base_url('admin') ?>" class="px-6 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm transition-all border border-stone-700">
+                <a href="<?= base_url('admin') ?>" class="px-6 py-3 rounded-xl bg-stone-900/75 hover:bg-stone-800/90 text-stone-100 font-semibold text-sm transition-all border border-white/20 backdrop-blur-xs">
                     Admin Inventory CRUD
                 </a>
             </div>
         </div>
 
         <div class="relative flex justify-center">
-            <div class="w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/20 to-orange-500/10 absolute -top-4 -left-4 blur-2xl"></div>
-            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80" 
-                 alt="Featured Running Shoe" 
-                 class="relative z-10 w-full max-w-md object-contain -rotate-12 hover:rotate-0 transition-transform duration-500 drop-shadow-2xl">
+            <div class="seasonal-hero-glow w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-amber-500/20 to-orange-500/10 absolute -top-4 -left-4 blur-2xl"></div>
+            <div class="seasonal-shoe-frame relative z-10 w-full max-w-md flex items-center justify-center rounded-3xl p-6 overflow-hidden">
+                <img src="<?= base_url('images/seasonal/christmas-card.jpg') ?>" alt="" aria-hidden="true" class="seasonal-bg-christmas pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-45" style="display: none;">
+                <img src="<?= base_url('images/seasonal/newyear-card.jpg') ?>" alt="" aria-hidden="true" class="seasonal-bg-newyear pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-45" style="display: none;">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80" 
+                     alt="Featured Running Shoe" 
+                     class="relative z-10 w-full max-w-md object-contain -rotate-12 hover:rotate-0 transition-transform duration-500 drop-shadow-2xl">
+            </div>
         </div>
     </div>
 </section>
